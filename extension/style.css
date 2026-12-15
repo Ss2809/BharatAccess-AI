@@ -1,0 +1,118 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  font:
+    16px/1.5 system-ui,
+    sans-serif;
+  color: #16343a;
+  margin: 0;
+  width: 330px;
+  padding: 20px;
+  background: #fff;
+}
+body.setup {
+  background: #f3f7f5;
+  width: auto;
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+}
+.setup main {
+  max-width: 470px;
+  background: white;
+  padding: 32px;
+  border-radius: 22px;
+  box-shadow: 0 8px 32px #103a3412;
+}
+header {
+  font-size: 20px;
+  font-weight: 750;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  letter-spacing: -0.5px;
+}
+header i {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  background: #126857;
+  color: white;
+  font-style: normal;
+}
+h1 {
+  font-size: 24px;
+  margin-bottom: 4px;
+}
+p {
+  margin: 12px 0;
+}
+small {
+  display: block;
+  color: #49646b;
+  margin: 12px 0 0;
+}
+button,
+select {
+  font: inherit;
+  width: 100%;
+  padding: 10px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: #e8f4ef;
+  color: #134e46;
+  cursor: pointer;
+  font-weight: 600;
+  min-height: 45px;
+}
+button:hover {
+  border-color: currentColor;
+}
+select {
+  background: white;
+  border-color: #b8c9c4;
+  margin: 6px 0 10px;
+}
+button:focus-visible,
+select:focus-visible {
+  outline: 3px solid #e98d45;
+}
+#start,
+#save {
+  background: #106859;
+  color: white;
+}
+#stop {
+  background: #9f2939;
+  color: white;
+}
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+#status {
+  font-weight: 500;
+  background: #f6f6f1;
+  border-radius: 10px;
+  padding: 12px;
+  min-height: 48px;
+}
+.setup button,
+#access {
+  margin-top: 10px;
+}
+#origin {
+  overflow-wrap: anywhere;
+}
+label {
+  display: block;
+  margin-top: 14px;
+}
+button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}

@@ -1,8 +1,15 @@
 {
   "manifest_version": 3,
-  "name": "BharatAccess • Practice guide",
-  "version": "0.1.0",
-  "description": "Focus the next empty field on a local BharatAccess practice form.",
-  "permissions": ["activeTab", "scripting"],
-  "action": { "default_popup": "popup.html" }
+  "minimum_chrome_version": "111",
+  "name": "BharatAccess AI • Form guide",
+  "version": "1.0.0",
+  "description": "Offline Marathi, Hindi and English guidance for common form fields. Enable automatic guidance per site.",
+  "permissions": ["scripting", "activeTab", "storage"],
+  "optional_host_permissions": ["https://*/*", "http://*/*"],
+  "background": { "service_worker": "worker.js" },
+  "options_page": "setup.html",
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "BharatAccess AI"
+  }
 }

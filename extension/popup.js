@@ -1,163 +1,140 @@
-// This function runs in the isolated extension world of the selected tab.
-// Only fixed prompts are spoken. Applicant values never leave the form.
-function guide(action, clips) {
-  if (
-    !["http://localhost:3000", "http://127.0.0.1:3000"].includes(
-      location.origin,
-    )
-  )
-    return null;
-  const prompts = {
-    name: "इथे तुमचे पूर्ण नाव टाका.",
-    email: "इथे तुमचा ईमेल पत्ता टाका.",
-    city: "इथे तुमच्या शहराचे नाव टाका.",
-    course: "इथे तुमच्या अभ्यासक्रमाचे नाव टाका.",
-    income: "इथे तुमच्या कुटुंबाचे वार्षिक उत्पन्न रुपयांत टाका.",
-    score: "इथे मागील परीक्षेतील तुमची टक्केवारी टाका.",
-    skill: "इथे तुमची मुख्य कौशल्ये लिहा.",
-  };
-  const state = (globalThis.bharatGuide ??= { enabled: false });
-  const player = (state.audio ??= new Audio());
-  function stop() {
-    state.request = (state.request || 0) + 1;
-    player.pause();
-    state.stopButton?.remove();
-    player.onended = null;
-    document.getElementById("bharat-voice-error")?.remove();
-  }
-  function speak() {
-    stop();
-    const id = state.request;
-    player.src = clips[state.key];
-    const button = document.createElement("button");
-    button.type = "button";
-    button.id = "bharat-stop";
-    button.textContent = "■ आवाज थांबवा";
-    button.style.cssText =
-      "position:fixed;bottom:16px;right:16px;z-index:9999;background:#992a33;color:white;padding:12px 18px;border-radius:12px;";
-    button.onclick = () => {
-      state.enabled = false;
-      stop();
-    };
-    state.stopButton = button;
-    document.body.append(button);
-    player.onended = () => button.remove();
-    player.play().catch((error) => {
-      if (id !== state.request) return;
-      button.remove();
-      const btn = document.createElement("button");
-      btn.id = "bharat-voice-error";
-      btn.style.cssText =
-        "position:fixed;bottom:16px;left:16px;z-index:9999;background:#123942;color:white;padding:14px;";
-      btn.textContent =
-        error.name === "NotAllowedError" ? "🔊 आवाज सुरू करा" : "आवाज पुन्हा तपासा";
-      btn.onclick = speak;
-      document.body.append(btn);
-    });
-  }
-  const selector = "input[data-guide]";
-  function select(el) {
-    state.key =
-      el && Object.hasOwn(prompts, el.id)
-        ? el.id
-        : document.querySelector(selector)
-          ? "done"
-          : "open";
-    state.message =
-      prompts[state.key] ||
-      (state.key === "done"
-        ? "सर्व रकाने भरले आहेत. आता अर्ज तपासा."
-        : "सरावाचा अर्ज उघडा.");
-  }
-  if (!state.listener) {
-    state.listener = (e) => {
-      if (!e.target.matches?.(selector)) return;
-      select(e.target);
-      if (state.enabled) speak();
-    };
-    document.addEventListener("focusin", state.listener);
-  }
-  const fields = [...document.querySelectorAll(selector)];
-  const active = fields.find((f) => f === document.activeElement);
-  const next = fields.find((el) => !el.validity.valid);
-  const field = action === "next" ? next : active || next;
-  select(field);
-  if (action === "off") {
-    state.enabled = false;
-    stop();
-  }
-  if (action === "on") state.enabled = true;
-  if (action === "next" && field) {
-    field.focus();
-    field.scrollIntoView({ block: "center" });
-  }
-  // A newly focused field is already announced by the focus listener.
-  if (
-    action === "repeat" ||
-    action === "on" ||
-    (action === "next" && state.enabled && (!field || active === field))
-  )
-    speak();
-  return { enabled: state.enabled, message: state.message };
+const $ = (id) => document.getElementById(id);
+const setup = !!$("save");
+const files = [
+  "labels.js",
+  ...BA.langs.flatMap((l) => [0, 1].map((i) => "audio/" + l + i + ".js")),
+  "guide.js",
+];
+const player = new Audio();
+let lang = "mr",
+  tab,
+  origin,
+  reg;
+const t = (k) => BA.text[k][BA.langs.indexOf(lang)];
+function render() {
+  document.documentElement.lang = lang;
+  $("lang").value = lang;
+  document
+    .querySelectorAll("[data-t]")
+    .forEach((el) => (el.textContent = t(el.dataset.t)));
+  if (reg) $("access").textContent = t("remove");
 }
-
-const toggle = document.querySelector("#voice");
+function status(k) {
+  $("status").textContent = k ? t(k) : "";
+}
+async function send(action) {
+  if (!tab) throw Error();
+  try {
+    return await chrome.tabs.sendMessage(
+      tab.id,
+      { type: "ba", lang, action },
+      { frameId: 0 },
+    );
+  } catch {
+    await chrome.scripting.executeScript({ target: { tabId: tab.id }, files });
+    return chrome.tabs.sendMessage(
+      tab.id,
+      { type: "ba", lang, action },
+      { frameId: 0 },
+    );
+  }
+}
 async function run(action) {
-  const message = document.querySelector("#message");
+  player.pause();
+  if (action === "stop") {
+    await chrome.storage.local.set({ paused: true });
+    status("muted");
+    await send(action).catch(() => {});
+    return;
+  }
   try {
-    const [tab] = await chrome.tabs.query({
-      active: true,
-      currentWindow: true,
-    });
-    if (
-      !["http://localhost:3000", "http://127.0.0.1:3000"].includes(
-        new URL(tab.url).origin,
-      )
-    )
-      throw Error();
-    const [{ result }] = await chrome.scripting.executeScript({
-      target: { tabId: tab.id },
-      func: guide,
-      args: [action, marathiClips],
-    });
-    toggle.checked = result.enabled;
-    message.textContent = action === "off" ? "आवाज बंद केला आहे." : result.message;
+    if (action === "start")
+      await chrome.storage.local.set({ lang, paused: false });
+    const result = await send(action);
+    status(result.current || "start");
   } catch {
-    toggle.checked = false;
-    message.textContent = "प्रथम http://localhost:3000 वर सराव अर्ज उघडा.";
+    status("blocked");
   }
 }
-document.querySelector("#next").onclick = () => run("next");
-document.querySelector("#repeat").onclick = () => run("repeat");
-
-run("status");
-
-const testAudio = new Audio(marathiClips.name);
-const stopButton = document.createElement("button");
-stopButton.type = "button";
-stopButton.id = "stop";
-stopButton.textContent = "■ आवाज थांबवा · Stop";
-stopButton.style.cssText = "background:#992a33;color:white";
-document.querySelector("#repeat").after(stopButton);
-function silence() {
-  testAudio.pause();
-  testAudio.currentTime = 0;
-  toggle.checked = false;
-  document.querySelector("#sound-status").textContent = "";
-  run("off");
-}
-stopButton.onclick = silence;
-toggle.onchange = () => (toggle.checked ? run("on") : silence());
-document.querySelector("#test").onclick = async () => {
-  const status = document.querySelector("#sound-status");
-  testAudio.currentTime = 0;
-  try {
-    await testAudio.play();
-    status.textContent =
-      "आवाज ऐकू येत नसेल तर Chrome आणि Windows चा Volume Mixer तपासा.";
-  } catch {
-    if (testAudio.paused && testAudio.currentTime === 0 && !testAudio.error)
-      return;
-    status.textContent = "ऑडिओ सुरू झाला नाही. Extension Reload करा.";
-  }
+$("lang").onchange = async (e) => {
+  player.pause();
+  lang = e.target.value;
+  render();
+  status();
+  if (!setup) await chrome.storage.local.set({ lang });
 };
+$("demo").onclick = () => {
+  player.src = BA.audio[lang].test;
+  player
+    .play()
+    .then(() => status("test"))
+    .catch((e) => {
+      if (e.name !== "AbortError") status("fail");
+    });
+};
+async function init() {
+  const prefs = await chrome.storage.local.get(["lang", "paused"]);
+  if (BA.langs.includes(prefs.lang)) lang = prefs.lang;
+  render();
+  if (setup) {
+    $("save").onclick = async () => {
+      await chrome.storage.local.set({ lang });
+      status("saved");
+    };
+    return;
+  }
+  for (const k of ["start", "stop", "repeat", "next"])
+    $(k).onclick = () => run(k);
+  const [active] = await chrome.tabs.query({
+    active: true,
+    currentWindow: true,
+  });
+  if (!active?.url?.match(/^https?:\/\//)) {
+    status("blocked");
+    return;
+  }
+  tab = active;
+  const url = new URL(tab.url);
+  origin = url.protocol + "//" + url.hostname + "/*";
+  $("origin").textContent = origin;
+  const access = $("access");
+  reg = (await chrome.scripting.getRegisteredContentScripts()).find((r) =>
+    r.matches.includes(origin),
+  );
+  render();
+  access.disabled = false;
+  access.onclick = async () => {
+    access.disabled = true;
+    try {
+      if (reg) {
+        await send("stop").catch(() => {});
+        await chrome.scripting.unregisterContentScripts({ ids: [reg.id] });
+        reg = null;
+        await chrome.permissions.remove({ origins: [origin] });
+        status("muted");
+      } else {
+        if (!(await chrome.permissions.request({ origins: [origin] }))) {
+          status("blocked");
+          return;
+        }
+        const registration = {
+          id: "ba-" + crypto.randomUUID(),
+          js: [...files, "auto.js"],
+          matches: [origin],
+          runAt: "document_idle",
+          persistAcrossSessions: true,
+        };
+        await chrome.scripting.registerContentScripts([registration]);
+        reg = registration;
+        await run("start");
+      }
+    } catch {
+      status("blocked");
+    } finally {
+      access.disabled = false;
+      render();
+    }
+  };
+  status(prefs.paused ? "muted" : "start");
+}
+init().catch(() => status("blocked"));
