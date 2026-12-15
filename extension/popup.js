@@ -21,14 +21,30 @@ function guide(action, clips) {
   function stop() {
     state.request = (state.request || 0) + 1;
     player.pause();
+    state.stopButton?.remove();
+    player.onended = null;
     document.getElementById("bharat-voice-error")?.remove();
   }
   function speak() {
     stop();
     const id = state.request;
     player.src = clips[state.key];
+    const button = document.createElement("button");
+    button.type = "button";
+    button.id = "bharat-stop";
+    button.textContent = "■ आवाज थांबवा";
+    button.style.cssText =
+      "position:fixed;bottom:16px;right:16px;z-index:9999;background:#992a33;color:white;padding:12px 18px;border-radius:12px;";
+    button.onclick = () => {
+      state.enabled = false;
+      stop();
+    };
+    state.stopButton = button;
+    document.body.append(button);
+    player.onended = () => button.remove();
     player.play().catch((error) => {
       if (id !== state.request) return;
+      button.remove();
       const btn = document.createElement("button");
       btn.id = "bharat-voice-error";
       btn.style.cssText =
@@ -105,7 +121,7 @@ async function run(action) {
       args: [action, marathiClips],
     });
     toggle.checked = result.enabled;
-    message.textContent = result.message;
+    message.textContent = action === "off" ? "आवाज बंद केला आहे." : result.message;
   } catch {
     toggle.checked = false;
     message.textContent = "प्रथम http://localhost:3000 वर सराव अर्ज उघडा.";
@@ -113,10 +129,25 @@ async function run(action) {
 }
 document.querySelector("#next").onclick = () => run("next");
 document.querySelector("#repeat").onclick = () => run("repeat");
-toggle.onchange = () => run(toggle.checked ? "on" : "off");
+
 run("status");
 
 const testAudio = new Audio(marathiClips.name);
+const stopButton = document.createElement("button");
+stopButton.type = "button";
+stopButton.id = "stop";
+stopButton.textContent = "■ आवाज थांबवा · Stop";
+stopButton.style.cssText = "background:#992a33;color:white";
+document.querySelector("#repeat").after(stopButton);
+function silence() {
+  testAudio.pause();
+  testAudio.currentTime = 0;
+  toggle.checked = false;
+  document.querySelector("#sound-status").textContent = "";
+  run("off");
+}
+stopButton.onclick = silence;
+toggle.onchange = () => (toggle.checked ? run("on") : silence());
 document.querySelector("#test").onclick = async () => {
   const status = document.querySelector("#sound-status");
   testAudio.currentTime = 0;
@@ -125,6 +156,8 @@ document.querySelector("#test").onclick = async () => {
     status.textContent =
       "आवाज ऐकू येत नसेल तर Chrome आणि Windows चा Volume Mixer तपासा.";
   } catch {
+    if (testAudio.paused && testAudio.currentTime === 0 && !testAudio.error)
+      return;
     status.textContent = "ऑडिओ सुरू झाला नाही. Extension Reload करा.";
   }
 };
