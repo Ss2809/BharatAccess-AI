@@ -1,0 +1,8 @@
+{
+  "manifest_version": 3,
+  "name": "BharatAccess • Practice guide",
+  "version": "0.1.0",
+  "description": "Focus the next empty field on a local BharatAccess practice form.",
+  "permissions": ["activeTab", "scripting"],
+  "action": { "default_popup": "popup.html" }
+}
