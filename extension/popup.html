@@ -1,22 +1,60 @@
-<!doctype html><meta charset="utf-8" /><title>BharatAccess</title
-><style>
-  body {
-    width: 260px;
-    padding: 14px;
-    font: 16px system-ui;
-    color: #123942;
-  }
-  button {
-    background: #106859;
-    color: white;
-    padding: 12px;
-    border: none;
-    border-radius: 8px;
-    font: inherit;
-    cursor: pointer;
-  }
-</style>
-<b>BharatAccess AI</b>
-<p id="message">Local practice form • सराव अर्ज</p>
-<button>Next field · पुढचा रकाना</button>
-<script src="popup.js"></script>
+<!doctype html>
+<html lang="mr">
+  <meta charset="utf-8" />
+  <title>BharatAccess AI</title>
+  <style>
+    body {
+      width: 285px;
+      padding: 14px;
+      font: 16px/1.5 system-ui;
+      color: #123942;
+    }
+    button {
+      width: 100%;
+      background: #106859;
+      color: white;
+      padding: 11px;
+      border: 0;
+      border-radius: 9px;
+      font: inherit;
+      cursor: pointer;
+      margin: 4px 0;
+    }
+    button + button {
+      background: #e4f4ef;
+      color: #105349;
+    }
+    label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 14px;
+      font-weight: 600;
+    }
+    input {
+      width: 19px;
+      height: 19px;
+      accent-color: #106859;
+    }
+    #message {
+      background: #f3f6f5;
+      padding: 12px;
+      border-radius: 9px;
+      margin: 12px 0;
+    }
+    small {
+      display: block;
+      margin-top: 10px;
+      color: #456069;
+    }
+  </style>
+  <b lang="en">BharatAccess AI</b>
+  <p id="message" role="status">सराव अर्ज उघडा आणि पुढचा रकाना निवडा.</p>
+  <button id="next">Next field · पुढचा रकाना</button>
+  <button id="repeat">पुन्हा ऐका</button>
+  <label><input id="voice" type="checkbox" />मराठीत बोलून सांगा</label>
+  <small
+    >या टॅबमध्ये रकाना निवडल्यावर सूचना ऐका. पेज रीलोड केल्यावर आवाज पुन्हा सुरू करा.</small
+  >
+  <script src="popup.js"></script>
+</html>
