@@ -1,6 +1,6 @@
 // This function runs in the isolated extension world of the selected tab.
 // Only fixed prompts are spoken. Applicant values never leave the form.
-function guide(action) {
+function guide(action, clips) {
   if (
     !["http://localhost:3000", "http://127.0.0.1:3000"].includes(
       location.origin,
@@ -17,49 +17,46 @@ function guide(action) {
     skill: "इथे तुमची मुख्य कौशल्ये लिहा.",
   };
   const state = (globalThis.bharatGuide ??= { enabled: false });
-  const synth = window.speechSynthesis;
+  const player = (state.audio ??= new Audio());
   function stop() {
-    if (state.speech) {
-      state.speech.onerror = null;
-      state.speech = null;
-      synth?.cancel();
-    }
+    state.request = (state.request || 0) + 1;
+    player.pause();
     document.getElementById("bharat-voice-error")?.remove();
-  }
-  function warn() {
-    const note = document.createElement("div");
-    note.id = "bharat-voice-error";
-    note.setAttribute("role", "status");
-    note.style.cssText =
-      "position:fixed;bottom:12px;left:12px;right:12px;z-index:9999;background:#123942;color:white;padding:12px;text-align:center";
-    note.textContent =
-      state.message + " मराठी आवाज उपलब्ध नाही. Chrome मधील आवाजाची सेटिंग तपासा.";
-    document.body.append(note);
-    setTimeout(() => note.remove(), 6000);
   }
   function speak() {
     stop();
-    if (!synth || !window.SpeechSynthesisUtterance) return warn();
-    const u = new SpeechSynthesisUtterance(state.message);
-    u.lang = "mr-IN";
-    const voice = synth.getVoices().find((v) => /^mr([-_]|$)/i.test(v.lang));
-    if (voice) u.voice = voice;
-    u.rate = 0.9;
-    state.speech = u;
-    u.onerror = () => {
-      if (state.speech === u) warn();
-    };
-    u.onend = () => {
-      if (state.speech === u) state.speech = null;
-    };
-    synth.speak(u);
+    const id = state.request;
+    player.src = clips[state.key];
+    player.play().catch((error) => {
+      if (id !== state.request) return;
+      const btn = document.createElement("button");
+      btn.id = "bharat-voice-error";
+      btn.style.cssText =
+        "position:fixed;bottom:16px;left:16px;z-index:9999;background:#123942;color:white;padding:14px;";
+      btn.textContent =
+        error.name === "NotAllowedError" ? "🔊 आवाज सुरू करा" : "आवाज पुन्हा तपासा";
+      btn.onclick = speak;
+      document.body.append(btn);
+    });
   }
   const selector = "input[data-guide]";
-  const describe = (el) => prompts[el.id] || "इथे आवश्यक माहिती भरा.";
+  function select(el) {
+    state.key =
+      el && Object.hasOwn(prompts, el.id)
+        ? el.id
+        : document.querySelector(selector)
+          ? "done"
+          : "open";
+    state.message =
+      prompts[state.key] ||
+      (state.key === "done"
+        ? "सर्व रकाने भरले आहेत. आता अर्ज तपासा."
+        : "सरावाचा अर्ज उघडा.");
+  }
   if (!state.listener) {
     state.listener = (e) => {
       if (!e.target.matches?.(selector)) return;
-      state.message = describe(e.target);
+      select(e.target);
       if (state.enabled) speak();
     };
     document.addEventListener("focusin", state.listener);
@@ -68,11 +65,7 @@ function guide(action) {
   const active = fields.find((f) => f === document.activeElement);
   const next = fields.find((el) => !el.validity.valid);
   const field = action === "next" ? next : active || next;
-  state.message = field
-    ? describe(field)
-    : fields.length
-      ? "सर्व रकाने भरले आहेत. आता अर्ज तपासा."
-      : "सरावाचा अर्ज उघडा.";
+  select(field);
   if (action === "off") {
     state.enabled = false;
     stop();
@@ -109,7 +102,7 @@ async function run(action) {
     const [{ result }] = await chrome.scripting.executeScript({
       target: { tabId: tab.id },
       func: guide,
-      args: [action],
+      args: [action, marathiClips],
     });
     toggle.checked = result.enabled;
     message.textContent = result.message;
@@ -122,3 +115,16 @@ document.querySelector("#next").onclick = () => run("next");
 document.querySelector("#repeat").onclick = () => run("repeat");
 toggle.onchange = () => run(toggle.checked ? "on" : "off");
 run("status");
+
+const testAudio = new Audio(marathiClips.name);
+document.querySelector("#test").onclick = async () => {
+  const status = document.querySelector("#sound-status");
+  testAudio.currentTime = 0;
+  try {
+    await testAudio.play();
+    status.textContent =
+      "आवाज ऐकू येत नसेल तर Chrome आणि Windows चा Volume Mixer तपासा.";
+  } catch {
+    status.textContent = "ऑडिओ सुरू झाला नाही. Extension Reload करा.";
+  }
+};
