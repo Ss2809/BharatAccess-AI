@@ -116,3 +116,8 @@ button:disabled {
   opacity: 0.6;
   cursor: default;
 }
+#assist {
+  margin: 5px 0 12px;
+  background: #123e39;
+  color: #d6ffa7;
+}

@@ -7,10 +7,13 @@
     "build": "node build.mjs",
     "start": "npm run build && node server.js",
     "test": "python -m unittest discover tests",
-    "demo": "npm run build && node demo.mjs"
+    "demo": "npm run build && node demo.mjs",
+    "extension": "node build-extension.mjs"
   },
   "dependencies": {
     "@tesseract.js-data/eng": "^1.0.0",
+    "@tesseract.js-data/hin": "1.0.0",
+    "@tesseract.js-data/mar": "1.0.0",
     "esbuild": "^0.25.10",
     "express": "^5.1.0",
     "lucide-react": "^0.545.0",

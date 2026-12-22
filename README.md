@@ -1,6 +1,28 @@
-# BharatAccess AI 2.0
+# BharatAccess AI 2.1
 
-Practise scholarship, admission and job applications with prompts in English, Marathi or Hindi. This is a training environment. Use fictional answers only. There is no real application submission.
+A Chrome form assistant for Marathi, Hindi and English. It asks one question at a time, matches labelled documents to empty fields and gives you control over each change.
+
+## Build the extension from this branch
+
+Use Node.js 22 or 24. Run `npm ci` then `npm run extension` from the repository root. This copies Tesseract.js, its WebAssembly worker, three OCR models and a fictional sample into the ignored extension/vendor directory. No external OCR service or Python installation is needed. Reload the extension after rebuilding.
+
+See [START-HERE.txt](START-HERE.txt) for installation, voice commands, privacy and limitations. **Open form copilot** launches the assistant for the current document. **Start voice** is the original audio-only mode. Run `node practice.cjs` and open [the local scholarship form](http://127.0.0.1:4178) to try it.
+
+## How the copilot works
+
+- The extension reads labels, autocomplete attributes, accessibility metadata and field types. It uses local character trigram similarity for unfamiliar labels. The 13 categories include names, contact details, birth date, education, income and skills. It can miss or misclassify fields.
+- Click Speak for each turn. Use an answer or next, previous, repeat and stop. Marathi commands are पुढे, मागे, पुन्हा and थांब. Hindi commands are आगे, पीछे, दोहराओ and रुको. Local Marathi speech synthesis is used when available, with recorded prompts as a fallback. Browser speech services vary.
+- OCR runs in an extension window. For a user image it loads English plus the selected language. Use a clear labelled document and verify every proposed value. It skips ambiguous duplicate matches and occupied controls.
+- The content script sends only field metadata to the extension window. It checks each destination again before using the native value setter and dispatching input/change events. Page scripts can respond immediately. There is no auto-submit. A confirmation guard intercepts ordinary submit events on assisted forms, including Enter. It cannot control custom network requests.
+- Validation uses HTML constraints and Indian mobile, PIN, date, percentage, email and amount rules. It detects format errors, not factual mistakes.
+
+## Extension checks
+
+Run `node --test tests/copilot-rules.test.js`. With Python Playwright and Chromium installed, run `python tests/extension.py` and `python tests/copilot.py`. The latter uses a local HTTP fixture, the actual OCR worker, page DOM and extension UI, and adapters for Chrome messaging and speech. Use CHROMIUM_PATH for a custom browser. Check real microphone permission, accent recognition, extension install and native prompts manually in desktop Chrome before a presentation.
+
+## Separate web practice app
+
+The web app below is a sandbox with synthetic data. It does not control external tabs.
 
 ## Run the CodeStorm demo
 
@@ -15,7 +37,7 @@ Install Node.js 22 or 24. On Windows double-click **demo-windows.cmd**. Alternat
 
 - A character trigram nearest-neighbour model uses inverse document frequency and cosine similarity to match labels to seven supported field types. Weak or ambiguous matches are skipped. It is also a fallback in the Chrome extension. It cannot understand arbitrary forms.
 - Tesseract.js runs English OCR in a browser worker using locally served model files. The demo skips duplicate labels and invalid suggestions. Always verify the preview. The web demo does not send documents or answers to the application server. Browser speech recognition may send audio to its provider after consent.
-- Recorded guidance works without speech recognition. Keyboard navigation, text entry, high contrast, and visible validation remain available. Dictation and autofill are limited to the practice app. The extension only provides guidance.
+- Recorded guidance works without speech recognition. Keyboard navigation, text entry, high contrast, and visible validation remain available. The separate extension supports dictation and reviewed filling on compatible sites.
 
 ## Serverpod Cloud handoff
 
@@ -29,20 +51,6 @@ Install Node.js 22 or 24. On Windows double-click **demo-windows.cmd**. Alternat
 Run `node --test tests/form.test.js`. Install Python Playwright and Chromium, start the demo, then run `python tests/studio.py`. The test uses real browser OCR and simulated speech input. Run `python tests/extension.py` for recorded prompts and a simulated Chrome API. Set CHROMIUM_PATH if using an existing browser executable.
 
 For the original local stack, run `npm test` after installing requirements and Tesseract. Run `sh check.sh` to test the classic app. The optional local AI question assistant is still available at [localhost:3000/classic.html](http://localhost:3000/classic.html) when using the full stack. That version sends scans to your local Python service.
-
-## Use the Chrome extension
-
-The extension works on its own and plays offline instructions in **मराठी, हिन्दी and English**.
-
-1. On GitHub, select **Code → Download ZIP** and extract it. If you already cloned the project, use your existing folder.
-2. Open `chrome://extensions` in Chrome and turn on **Developer mode**.
-3. Click **Load unpacked** and select the [extension](extension/) folder containing `manifest.json`.
-4. Choose your language, test the sound and save.
-5. Open a form, click the extension icon and select **Start voice**. Click a field to hear what to enter.
-
-Use **Repeat** to hear the instruction again or **Stop voice** to pause guidance. To start automatically on a website, select **Auto-start on this site** and allow access.
-
-The extension uses field labels to choose a recorded instruction. It does not read your answers aloud or submit the form. Some custom or embedded fields may not work.
 
 ## Run the classic practice app on Windows
 
