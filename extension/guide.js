@@ -75,6 +75,10 @@
       const match = patterns.find(([, re]) => re.test(s));
       if (match) return match[0];
     }
+    for (const label of info) {
+      const inferred = BA.classify(label);
+      if (inferred) return inferred;
+    }
   }
   function halt() {
     token++;
