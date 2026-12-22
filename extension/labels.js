@@ -70,6 +70,7 @@ globalThis.BA = {
       "नमस्ते। आवाज़ चालू है।",
       "Hello. Voice guidance is ready.",
     ],
+    assist: ["अर्ज भरण्यास मदत घ्या", "फ़ॉर्म भरने में मदद लें", "Open form copilot"],
     start: ["आवाज सुरू करा", "आवाज़ शुरू करें", "Start voice"],
     stop: ["आवाज थांबवा", "आवाज़ रोकें", "Stop voice"],
     next: ["पुढचा रकाना", "अगला फ़ील्ड", "Next field"],
@@ -86,9 +87,9 @@ globalThis.BA = {
       "Remove access for this site",
     ],
     privacy: [
-      "फक्त ठरलेल्या सूचना ऐकवल्या जातात. तुमची माहिती वाचली जात नाही.",
-      "केवल तय निर्देश सुनाए जाते हैं। आपकी जानकारी नहीं पढ़ी जाती।",
-      "Only fixed prompts are spoken. Entered text is never read aloud.",
+      "उत्तरांची खात्री करूनच ती साइटवर भरा.",
+      "उत्तर जाँचकर ही साइट पर भरें।",
+      "Review answers before filling. Sites can see filled values immediately.",
     ],
     choose: ["भाषा निवडा", "भाषा चुनें", "Choose language"],
     save: ["भाषा जतन करा", "भाषा सेव करें", "Save language"],
@@ -110,3 +111,62 @@ globalThis.BA = {
     ],
   },
 };
+
+// Local nearest-neighbour model. Only label text is classified, never form values.
+BA.classify = (() => {
+  const examples = {
+    name: "full name|applicant name|student name|legal name|candidate name|name of applicant|name|पूर्ण नाव|पूरा नाम|अर्जदाराचे नाव|आवेदक का नाम",
+    email: "email|email address|contact email|electronic mail|ईमेल",
+    city: "city|town|city of residence|current municipality|locality|शहर|गाव",
+    income:
+      "annual income|yearly earnings|family income|household income|annual family income|वार्षिक उत्पन्न|सालाना आय|परिवार की आय",
+    course:
+      "degree|course|programme of study|academic program|course of study|अभ्यासक्रम|कोर्स",
+    score:
+      "marks|percentage|academic percentage|score|exam result|टक्केवारी|प्रतिशत",
+    skill: "skills|technical abilities|key competencies|expertise|कौशल्य|कौशल",
+  };
+  const grams = (s) => {
+    const a = new Set();
+    for (const w of s
+      .toLowerCase()
+      .split(/[^\p{L}\p{M}]+/u)
+      .filter(Boolean)) {
+      const t = " " + w + " ";
+      for (let i = 0; i < t.length - 2; i++) a.add(t.slice(i, i + 3));
+    }
+    return a;
+  };
+  const rows = Object.entries(examples).flatMap(([k, s]) =>
+    s.split("|").map((v) => [k, grams(v)]),
+  );
+  const df = new Map();
+  for (const [, row] of rows)
+    for (const g of row) df.set(g, (df.get(g) || 0) + 1);
+  const weight = (g) =>
+    (1 + Math.log((rows.length + 1) / (1 + (df.get(g) || 0)))) ** 2;
+  const norm = (x) => Math.sqrt([...x].reduce((s, g) => s + weight(g), 0)) || 1;
+  return (label) => {
+    if (
+      !label ||
+      label.length > 120 ||
+      /password|otp|pin\b|card|account|aadha|aadhar|bank|secret|guardian|father|mother|company|school name|पासवर्ड|आधार|खाते|खाता/i.test(
+        label,
+      )
+    )
+      return;
+    const x = grams(label),
+      n = norm(x),
+      scores = {};
+    for (const [k, row] of rows) {
+      const similarity =
+        [...row].reduce((s, g) => s + (x.has(g) ? weight(g) : 0), 0) /
+        (n * norm(row));
+      scores[k] = Math.max(scores[k] || 0, similarity);
+    }
+    const [best, next] = Object.keys(scores).sort(
+      (a, b) => scores[b] - scores[a],
+    );
+    if (scores[best] >= 0.49 && scores[best] - scores[next] > 0.1) return best;
+  };
+})();

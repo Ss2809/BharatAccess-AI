@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="mr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>BharatAccess AI · Copilot</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="assistant.css" />
+  </head>
+  <body>
+    <header>
+      <i>ब</i>BharatAccess AI<select id="language" aria-label="Language">
+        <option value="mr">मराठी</option>
+        <option value="hi">हिन्दी</option>
+        <option value="en">English</option>
+      </select>
+    </header>
+    <div id="site"></div>
+    <main>
+      <section class="hero">
+        <div id="progress"></div>
+        <h1 id="question" aria-live="polite"></h1>
+        <div class="grid">
+          <button id="hear"></button><button id="speak"></button>
+        </div>
+      </section>
+      <p id="info" role="status"></p>
+      <div id="controls">
+        <label for="field" id="fieldTitle"></label>
+        <select id="field"></select>
+        <div class="grid">
+          <button id="back"></button><button id="forward"></button>
+        </div>
+        <form id="manual" autocomplete="off">
+          <label id="typeLabel" for="answer"></label>
+          <div class="entry">
+            <input id="answer" maxlength="160" required /><button
+              id="preview"
+            ></button>
+          </div>
+        </form>
+        <section class="scan">
+          <h2 id="scanLabel"></h2>
+          <small id="imageHelp"></small>
+          <input type="file" id="file" accept="image/png,image/jpeg" hidden />
+          <div class="grid">
+            <button id="browse"></button><button id="sample"></button>
+          </div>
+        </section>
+        <button id="review"></button>
+        <small id="privacy"></small><button id="exit"></button>
+      </div>
+    </main>
+    <dialog id="confirm" aria-labelledby="headline">
+      <h2 id="headline"></h2>
+      <p id="detail"></p>
+      <div id="rows"></div>
+      <p id="warning" role="alert"></p>
+      <div class="grid">
+        <button id="cancel"></button><button id="apply"></button>
+      </div>
+    </dialog>
+    <script src="labels.js"></script>
+    <script src="rules.js"></script>
+    <script src="audio/mr0.js"></script>
+    <script src="audio/mr1.js"></script>
+    <script src="audio/hi0.js"></script>
+    <script src="audio/hi1.js"></script>
+    <script src="audio/en0.js"></script>
+    <script src="audio/en1.js"></script>
+    <script src="vendor/tesseract.min.js"></script>
+    <script src="assistant.js"></script>
+  </body>
+</html>

@@ -14,9 +14,9 @@
   const patterns = [
     ["email", /e.?mail|ई.?मेल/],
     ["phone", /mobile|phone|telephone|मोबाइल|मोबाईल|फोन/],
-    ["dob", /birth|\bdob\b|जन्म/],
+    ["dob", /birth|bday|\bdob\b|जन्म/],
     ["postal", /postal|zip.?code|pin.?code|पिन.?कोड/],
-    ["city", /city|town|शहर/],
+    ["city", /city|town|address level2|शहर/],
     ["address", /address|पत्ता|पता/],
     ["first", /first.?name|given.?name|पहिले नाव|पहला नाम/],
     ["last", /last.?name|surname|family.?name|आडनाव|उपनाम/],
@@ -33,6 +33,8 @@
     if (
       !el?.matches?.(selector) ||
       el.disabled ||
+      el.matches(":disabled") ||
+      getComputedStyle(el).visibility !== "visible" ||
       el.readOnly ||
       !el.getClientRects().length ||
       el.closest('[hidden],[inert],[aria-hidden="true"]')
@@ -57,7 +59,7 @@
       .filter(Boolean)
       .map((s) => s.toLowerCase().replace(/[_-]/g, " ").trim());
     if (
-      /cc |password|passcode|otp|one time|verification|captcha|card|cvv|aadhaar|aadhar|account|security|secret|passport|username|पासवर्ड|ओटीपी|आधार|खाता|खाते|\bpin\b(?! code)/.test(
+      /bank|ifsc|upi|pan number|tax id|national id|पासपोर्ट|पैन|बँक|बैंक|guardian|father|mother|spouse|emergency|parent|वडील|आईचे|पिता|माता|cc |password|passcode|otp|one time|verification|captcha|card|cvv|aadhaar|aadhar|account|security|secret|passport|username|पासवर्ड|ओटीपी|आधार|खाता|खाते|\bpin\b(?! code)/.test(
         info.join(" "),
       )
     )
@@ -69,13 +71,22 @@
       )
     )
       return el.id;
+    if (el.type === "date" && !info.some((s) => /birth|bday|dob|जन्म/.test(s)))
+      return;
+    if (info.some((s) => /postal|pin.?code|zip.?code|पिन.?कोड/.test(s)))
+      return "postal";
     if (el.type === "email") return "email";
     if (el.type === "tel") return "phone";
     for (const s of info) {
       const match = patterns.find(([, re]) => re.test(s));
       if (match) return match[0];
     }
+    for (const label of info) {
+      const inferred = BA.classify(label);
+      if (inferred) return inferred;
+    }
   }
+  globalThis.baFormKey = key;
   function halt() {
     token++;
     player.pause();

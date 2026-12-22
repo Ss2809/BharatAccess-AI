@@ -5,7 +5,7 @@ with sync_playwright() as p:
     b=p.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
     page=b.new_page(viewport={'width':1280,'height':940})
     page.set_default_timeout(6000)
-    page.goto('http://127.0.0.1:3000')
+    page.goto('http://127.0.0.1:3000/classic.html')
     page.wait_for_selector('nav')
     page.screenshot(path='test-results/home.png')
     def click(s):

@@ -94,6 +94,34 @@ async function init() {
     return;
   }
   tab = active;
+  $("assist").disabled = false;
+  $("assist").onclick = async () => {
+    $("assist").disabled = true;
+    try {
+      const target = { tabId: tab.id };
+      const [injected] = await chrome.scripting.executeScript({
+        target,
+        files: [...files, "rules.js", "bridge.js"],
+      });
+      const params = new URLSearchParams({
+        id: String(tab.id),
+        lang,
+        doc: injected.documentId,
+        origin: new URL(tab.url).origin,
+      });
+      await chrome.windows.create({
+        url: chrome.runtime.getURL("assistant.html") + "#" + params,
+        type: "popup",
+        width: 466,
+        height: 785,
+        focused: true,
+      });
+      window.close();
+    } catch {
+      status("blocked");
+      $("assist").disabled = false;
+    }
+  };
   const url = new URL(tab.url);
   origin = url.protocol + "//" + url.hostname + "/*";
   $("origin").textContent = origin;

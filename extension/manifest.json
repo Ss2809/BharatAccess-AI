@@ -1,15 +1,27 @@
 {
   "manifest_version": 3,
   "minimum_chrome_version": "111",
-  "name": "BharatAccess AI • Form guide",
-  "version": "1.0.0",
-  "description": "Offline Marathi, Hindi and English guidance for common form fields. Enable automatic guidance per site.",
-  "permissions": ["scripting", "activeTab", "storage"],
-  "optional_host_permissions": ["https://*/*", "http://*/*"],
-  "background": { "service_worker": "worker.js" },
+  "name": "BharatAccess AI • Form copilot",
+  "version": "2.1.0",
+  "description": "Guide, dictate, review and fill supported web forms in Marathi, Hindi and English. Scan labelled documents locally.",
+  "permissions": [
+    "scripting",
+    "activeTab",
+    "storage"
+  ],
+  "optional_host_permissions": [
+    "https://*/*",
+    "http://*/*"
+  ],
+  "background": {
+    "service_worker": "worker.js"
+  },
   "options_page": "setup.html",
   "action": {
     "default_popup": "popup.html",
     "default_title": "BharatAccess AI"
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'; worker-src 'self'"
   }
 }

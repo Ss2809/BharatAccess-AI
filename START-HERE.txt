@@ -1,0 +1,30 @@
+BharatAccess AI 2.1  |  Chrome form copilot
+
+1. Extract the ZIP. Keep the extracted files in one folder.
+2. Open chrome://extensions in desktop Chrome. Enable Developer mode.
+3. Click Load unpacked. Select the extension folder containing manifest.json.
+4. Pin BharatAccess AI. Choose Marathi, Hindi or English and test the sound.
+5. Open a trusted page with a form. Click the extension icon, then Open form copilot
+   (अर्ज भरण्यास मदत घ्या). The older Start voice button only reads prompts.
+6. Check the target site in the assistant window. Click बोला, allow the microphone
+   if you want speech input, or type an answer. Review it before साइटवर भरा.
+7. Pick a labelled JPG or PNG up to 4 MB for local OCR, or choose Try sample.
+   Uncheck unwanted suggestions. Only empty, supported controls can be filled.
+8. Check the original page before submitting. The extension never presses Submit.
+
+Optional practice form
+On Windows with Node.js 22 or 24 installed, double-click practice-windows.cmd.
+Else run node practice.cjs in the extracted folder. Open http://127.0.0.1:4178
+in Chrome. Try a fictional name, then Try sample. Test Cancel on submission.
+The practice form never sends data. Press Ctrl+C in the terminal to stop.
+
+Privacy and limits
+Do not dictate passwords, OTPs, IDs, bank data or other secrets. Only use trusted
+pages. Once a field is filled, that site can read, save or send it immediately.
+Speech recognition may send audio to the browser provider. Audio accuracy varies.
+Local OCR works best on clear lines such as Full name: Asha Patil or शहर: पुणे.
+This is guided, one-answer-at-a-time assistance. It cannot verify the truth of data.
+Standard top-level inputs, textareas and single selects are supported. Chrome internal
+pages, cross-origin frames, closed shadow roots, CAPTCHA and custom widgets are out
+of scope. Confirmation covers normal submit events on assisted forms. Sites can use
+custom buttons, direct submit methods or auto-save that do not trigger such events.
